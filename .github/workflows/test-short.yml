@@ -62,6 +62,12 @@ jobs:
             -- \
             -short -timeout=20m
 
+      # Run every Go benchmark exactly once. This measures nothing; it only
+      # catches benchmarks that no longer compile or that panic, since nothing
+      # else in CI executes them.
+      - name: Smoke-test benchmarks
+        run: go test -short -run '^$' -bench . -benchtime=1x ./...
+
       - name: Upload results and apply Trunk quarantine
         if: ${{ !cancelled() && steps.short-tests.outcome != 'skipped' }}
         uses: ./.github/actions/upload-test-results
