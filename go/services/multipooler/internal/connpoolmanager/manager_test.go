@@ -38,7 +38,7 @@ import (
 // Manager.Open does not panic on the missing-Resolve invariant. The fake
 // server uses trust authentication, so the value itself is never consulted —
 // only the source string matters to satisfy the invariant.
-func resolveTestPgPassword(t *testing.T, config *Config) {
+func resolveTestPgPassword(t testing.TB, config *Config) {
 	t.Helper()
 	t.Setenv(constants.PgPasswordEnvVar, "test-password")
 	require.NoError(t, config.ResolvePgPassword())
@@ -878,6 +878,7 @@ func BenchmarkManager_GetUserPool_HotPath(b *testing.B) {
 
 	reg := viperutil.NewRegistry()
 	config := NewConfig(reg)
+	resolveTestPgPassword(b, config)
 	manager := config.NewManager(slog.Default())
 
 	ctx := context.Background()
@@ -917,6 +918,7 @@ func BenchmarkManager_GetRegularConn_ExistingUser(b *testing.B) {
 
 	reg := viperutil.NewRegistry()
 	config := NewConfig(reg)
+	resolveTestPgPassword(b, config)
 	manager := config.NewManager(slog.Default())
 
 	ctx := context.Background()
